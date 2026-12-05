@@ -9,7 +9,7 @@ on:
       version:
         description: Version shown on the title and in the log
         required: true
-        default: 0.1.0-beta.2
+        default: 0.1.0-beta.3
   push:
     tags: ["v*"]
 
@@ -76,14 +76,25 @@ jobs:
       - name: Package
         shell: bash
         run: ./tools/package-linux.sh "$STARS_VERSION" plugin/usum-onescreen.3gx
+      - name: Get nfpm
+        shell: bash
+        run: |
+          curl -fsSL -o /tmp/nfpm.tar.gz https://github.com/goreleaser/nfpm/releases/download/v2.49.0/nfpm_2.49.0_Linux_x86_64.tar.gz
+          tar -xzf /tmp/nfpm.tar.gz -C /tmp nfpm
+          echo "/tmp" >> "$GITHUB_PATH"
+      - name: Distro packages (Fedora rpm, Debian/Ubuntu deb)
+        shell: bash
+        run: ./tools/package-distros.sh "$STARS_VERSION"
       - name: Checksum
         shell: bash
-        run: cd dist && sha256sum StarsDeluxe-*-linux-x86_64* | tee SHA256SUMS-linux.txt
+        run: cd dist && sha256sum StarsDeluxe-*-linux-x86_64* StarsDeluxe-*.deb StarsDeluxe-*.rpm | tee SHA256SUMS-linux.txt
       - uses: actions/upload-artifact@v4
         with:
           name: StarsDeluxe-linux
           path: |
             dist/StarsDeluxe-*-linux-x86_64.tar.gz
             dist/StarsDeluxe-*-linux-x86_64.AppImage
+            dist/StarsDeluxe-*.deb
+            dist/StarsDeluxe-*.rpm
             dist/SHA256SUMS-linux.txt
           if-no-files-found: error
