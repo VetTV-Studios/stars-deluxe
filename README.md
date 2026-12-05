@@ -3,6 +3,12 @@
 A single-screen, 16:9, HD modernization of Pokémon Ultra Sun for Android (AYN Thor Pro),
 with desktop builds for development. Unofficial fan project.
 
+> **VetTV-Studios fork:** This fork adds a community **Linux / Steam Deck** desktop build
+> (see `emulator/README.md`, "Desktop (Linux / Steam Deck) build", and
+> `.github/workflows/linux.yml`). Everything else tracks
+> [upstream Stars Deluxe](https://github.com/bigslayerrr/stars-deluxe); report Linux-specific
+> problems on this fork's Issues, not upstream's or Azahar's.
+
 - [docs/PLAYING.md](docs/PLAYING.md): install, controls, settings and known limits (for players).
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): feasibility assessment, chosen route, roadmap, risks.
 - [docs/PROTOTYPE.md](docs/PROTOTYPE.md): what has actually been run and what it showed.

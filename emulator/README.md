@@ -173,3 +173,39 @@ logo and theme beside it (the overlay looks next to the executable first). It us
 `plugin\usum-onescreen.3gx` if you built it, else `.local\release\usum-onescreen-<version>.3gx`
 (the release's prebuilt plugin). The JIT patch's keep-compiled-code path is arm64 only, so on x64
 the encounter flash may hitch as it does in stock Azahar.
+
+## Desktop (Linux / Steam Deck) build (community, VetTV-Studios fork)
+
+The same desktop overlay is plain Qt, so Linux needs the same patches plus
+`stars-deluxe-linux.patch` (its own XDG folders, `~/.config/stars-deluxe` and
+`~/.local/share/stars-deluxe`, instead of Azahar's `azahar-emu`). The version plumbing and
+single-window change in `stars-deluxe-windows.patch` are platform-neutral; its Windows-only
+bits (Qt GuiPrivate full-screen border, `%APPDATA%` folder) are guarded. Check out with
+`core.autocrlf=false`, or the patches won't apply:
+
+```sh
+git -c core.autocrlf=false clone --depth 1 -b 2126.2 --recurse-submodules https://github.com/azahar-emu/azahar.git .local/azahar-src
+cd .local/azahar-src
+git apply ../../emulator/stars-deluxe.patch
+git apply ../../emulator/stars-deluxe-windows.patch
+git apply ../../emulator/stars-deluxe-linux.patch
+git -C externals/dynarmic apply ../../../../emulator/dynarmic.patch
+cd ..
+cmake -S azahar-src -B azahar-linux-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DENABLE_TESTS=OFF \
+  -DENABLE_ROOM=OFF -DENABLE_QT_TRANSLATION=OFF -DENABLE_WEB_SERVICE=OFF -DENABLE_LIBRETRO=OFF \
+  -DUSE_SYSTEM_OPENSSL=ON -DSTARS_VERSION=0.1.0-beta.1
+ninja -C azahar-linux-build citra_meta
+```
+
+Then `tools/package-linux.sh 0.1.0-beta.1` makes
+`dist/StarsDeluxe-<version>-linux-x86_64.tar.gz` (the binary as `stars-deluxe`, the plugin,
+Nunito, the title logo and theme beside it, a `run.sh`, and a desktop entry). With
+`linuxdeploy` + `appimagetool` on PATH it also makes an AppImage, which is the recommended
+form for **Steam Deck / SteamOS** (immutable system; run it from desktop mode, or add it to
+Steam as a non-Steam game). A plain tarball needs the system Qt 6 it was built against.
+As on x64 Windows, the JIT patch's keep-compiled-code path is arm64 only, so the encounter
+flash may hitch as it does in stock Azahar. `-DUSE_SYSTEM_OPENSSL=ON` is not optional on
+Qt 6.12: the bundled static OpenSSL interposes with Qt's own and the overlay's first
+QCryptographicHash call (the plugin install check) crashes. `.github/workflows/linux.yml`
+builds all of this on demand. Community build: the VetTV-Studios fork maintains it; report Linux issues there,
+not to Azahar or upstream Stars Deluxe.

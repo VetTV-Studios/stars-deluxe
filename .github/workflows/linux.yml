@@ -1,0 +1,89 @@
+# Linux build of Stars Deluxe (VetTV-Studios fork; desktop Linux + Steam Deck).
+# Mirrors the Windows workflow: manual runs and release tags. The tarball comes out
+# as a workflow artifact.
+name: Linux build
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version shown on the title and in the log
+        required: true
+        default: 0.1.0-beta.1
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  plugin:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkitarm:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the plugin
+        working-directory: plugin
+        run: |
+          sh tools/ci/install-deps.sh .ci-pkgs
+          make
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plugin
+          path: plugin/usum-onescreen.3gx
+
+  linux:
+    needs: plugin
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    env:
+      STARS_VERSION: ${{ github.event.inputs.version || github.ref_name }}
+    steps:
+      # The patches must keep LF line endings (emulator/README.md: core.autocrlf=false).
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: plugin
+          path: plugin
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build git pkg-config \
+            qt6-base-dev qt6-base-private-dev qt6-multimedia-dev libqt6svg6-dev \
+            libsdl2-dev libusb-1.0-0-dev libssl-dev libgl1-mesa-dev \
+            libvulkan-dev libxkbcommon-dev
+      - name: Get Azahar 2126.2 and apply the patches
+        shell: bash
+        run: |
+          V="${STARS_VERSION#v}"; echo "STARS_VERSION=$V" >> "$GITHUB_ENV"
+          git -c core.autocrlf=false clone --depth 1 -b 2126.2 --recurse-submodules --shallow-submodules https://github.com/azahar-emu/azahar.git .local/azahar-src
+          cd .local/azahar-src
+          git apply ../../emulator/stars-deluxe.patch
+          git apply ../../emulator/stars-deluxe-windows.patch
+          git apply ../../emulator/stars-deluxe-linux.patch
+          git -C externals/dynarmic apply ../../../../emulator/dynarmic.patch
+      - name: Build
+        shell: bash
+        run: |
+          cd .local
+          cmake -S azahar-src -B azahar-linux-build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DENABLE_TESTS=OFF -DENABLE_ROOM=OFF -DENABLE_QT_TRANSLATION=OFF \
+            -DENABLE_WEB_SERVICE=OFF -DENABLE_LIBRETRO=OFF -DUSE_SYSTEM_OPENSSL=ON \
+            -DSTARS_VERSION="$STARS_VERSION"
+          ninja -C azahar-linux-build citra_meta
+      - name: Package
+        shell: bash
+        run: ./tools/package-linux.sh "$STARS_VERSION" plugin/usum-onescreen.3gx
+      - name: Checksum
+        shell: bash
+        run: cd dist && sha256sum StarsDeluxe-*-linux-x86_64* | tee SHA256SUMS-linux.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StarsDeluxe-linux
+          path: |
+            dist/StarsDeluxe-*-linux-x86_64.tar.gz
+            dist/StarsDeluxe-*-linux-x86_64.AppImage
+            dist/SHA256SUMS-linux.txt
+          if-no-files-found: error

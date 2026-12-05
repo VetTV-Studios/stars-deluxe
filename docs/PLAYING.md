@@ -5,8 +5,9 @@ an unofficial fan project and contains no game files: you need your own copy of 
 
 ## What you need
 
-- An Android handheld (Android 10 or newer) with buttons, an Apple-silicon Mac, or a 64-bit
-  Windows 10/11 PC (community build, testers only: see below), with a controller. Built and tested on the AYN Thor and on M-series Macs; other devices may work
+- An Android handheld (Android 10 or newer) with buttons, an Apple-silicon Mac, a 64-bit
+  Windows 10/11 PC, or a 64-bit Linux PC / Steam Deck (community builds, testers only: see
+  below), with a controller. Built and tested on the AYN Thor and on M-series Macs; other devices may work
   but haven't been tested yet.
 - Your own copy of **Pokémon Ultra Sun (USA)**, dumped from your own cartridge or download, and
   its **v1.2 update**, both decrypted. These are not included and must never be shared:
@@ -90,6 +91,29 @@ Needs 64-bit Windows 10 or 11 and a GPU with OpenGL 4.3 or Vulkan.
 new one), and start it. Your saves and settings stay; the new plugin is put in place on the
 first start. If it closes on its own, attach `azahar_log.txt` from
 `%APPDATA%\Stars Deluxe\log\` to your report.
+
+## Install on Linux / Steam Deck (community build, testers only)
+
+> **Community build.** The Linux version is a community port from the VetTV-Studios fork,
+> shared with testers only for now: the Stars Deluxe team hasn't tested it in game yet.
+> Report Linux problems on the fork's Issues with "Linux" in the title and attach
+> `azahar_log.txt` (see below).
+
+Needs a 64-bit Linux with a GPU with OpenGL 4.3 or Vulkan. On Steam Deck use desktop mode,
+or add the AppImage to Steam as a non-Steam game and launch it from game mode.
+
+1. Unpack `StarsDeluxe-<version>-linux-x86_64.tar.gz` anywhere you can write to (or make the
+   AppImage executable) and start `./run.sh` (AppImage: start the AppImage directly).
+2. Install the v1.2 update: **File > Install Game Update...** and pick the update's `.cia`
+   (or drag the `.cia` onto the window). Then add your game and start it. The plugin is put in
+   place automatically.
+3. Your data (saves, settings) lives in `~/.local/share/stars-deluxe` (config in
+   `~/.config/stars-deluxe`), separate from any Azahar you have.
+
+**Updating (Linux):** close Stars Deluxe, replace the unpacked folder (or AppImage) with the
+new one, and start it. Your saves and settings stay; the new plugin is put in place on the
+first start. If it closes on its own, attach `azahar_log.txt` from
+`~/.local/share/stars-deluxe/log/` to your report.
 
 ## Both legendaries
 
