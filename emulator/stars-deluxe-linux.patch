@@ -1,0 +1,20 @@
+# Stars Deluxe (Linux): own XDG data folders. Apply AFTER stars-deluxe.patch and
+# stars-deluxe-windows.patch (the version plumbing and single-window change there are
+# platform-neutral; its Windows-only bits are guarded). See emulator/README.md.
+diff --git a/src/common/common_paths.h b/src/common/common_paths.h
+index 0875bc0..3a817a1 100644
+--- a/src/common/common_paths.h
++++ b/src/common/common_paths.h
+@@ -44,6 +44,12 @@
+ #define EMU_DATA_DIR "azahar-emu"
+ #define LEGACY_CITRA_DATA_DIR "citra-emu"
+ #define LEGACY_LIME3DS_DATA_DIR "lime3ds-emu"
++#elif defined(__linux__)
++// Stars Deluxe: its own XDG folders (~/.config/stars-deluxe, ~/.local/share/stars-deluxe),
++// never shared with a normal Azahar install.
++#define EMU_DATA_DIR "stars-deluxe"
++#define LEGACY_CITRA_DATA_DIR "citra-emu"
++#define LEGACY_LIME3DS_DATA_DIR "lime3ds-emu"
+ #else
+ #define EMU_DATA_DIR "azahar-emu"
+ #define LEGACY_CITRA_DATA_DIR "citra-emu"
