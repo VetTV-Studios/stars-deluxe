@@ -11,7 +11,7 @@
 # is the recommended form for Steam Deck / SteamOS (immutable system).
 set -eu
 R=$(cd "$(dirname "$0")/.." && pwd); cd "$R"
-V="${1:-0.1.0-beta.2}"
+V="${1:-0.1.0-beta.3}"
 PLUGIN="${2:-}"
 B=".local/azahar-linux-build"
 SRC=".local/azahar-src"

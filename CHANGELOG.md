@@ -9,10 +9,13 @@ All notable changes to Stars Deluxe, one section per release
 ### Added (VetTV-Studios fork)
 - Linux / Steam Deck desktop build: same Qt frontend on Linux x86_64 with its own XDG data
   folders, `tools/package-linux.sh` (tarball and optional AppImage), and a Linux CI workflow.
-  Released by the fork as v0.1.0-beta.2 (Linux build of the current source; not an upstream
-  release — upstream version numbers above are unchanged). Linux builds must use
+  First released by the fork as v0.1.0-beta.2 (Linux build of the current source; not an
+  upstream release — upstream version numbers above are unchanged). Linux builds must use
   `-DUSE_SYSTEM_OPENSSL=ON`: with the bundled static OpenSSL the overlay segfaulted on
   Qt 6.12 during the bundled-plugin install check.
+- Fork v0.1.0-beta.3 adds distro packages wrapping the AppImage: Fedora `.rpm` and
+  Debian/Ubuntu `.deb` (`tools/package-distros.sh`, built with nfpm), installing the
+  AppImage under `/opt/stars-deluxe` with a `stars-deluxe` launcher, desktop entry and icon.
 
 ## [0.1.0-beta.4]
 

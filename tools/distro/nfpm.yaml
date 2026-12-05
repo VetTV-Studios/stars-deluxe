@@ -1,0 +1,45 @@
+# nfpm config for the VetTV-Studios Stars Deluxe distro packages.
+# Used by tools/package-distros.sh, which stages dist/distro-stage first and
+# exports STARS_VERSION / STARS_PRERELEASE (e.g. 0.1.0 / beta.3).
+name: stars-deluxe
+arch: amd64
+platform: linux
+version: "${STARS_VERSION}"
+prerelease: "${STARS_PRERELEASE}"
+release: 1
+section: games
+priority: optional
+maintainer: VetTV-Studios <vetgaming1982@outlook.com>
+vendor: VetTV-Studios
+homepage: https://github.com/VetTV-Studios/stars-deluxe
+license: GPL-3.0
+description: |
+  Pokémon Stars Deluxe (community Linux build by the VetTV-Studios fork):
+  Pokémon Ultra Sun on one widescreen HD screen, via a customized Azahar.
+  Unofficial fan project. No game files are included; you need your own
+  decrypted copy of Pokémon Ultra Sun (USA) and its v1.2 update.
+contents:
+  - src: ./dist/distro-stage/StarsDeluxe.AppImage
+    dst: /opt/stars-deluxe/StarsDeluxe.AppImage
+    file_info:
+      mode: 0755
+  - src: ./dist/distro-stage/stars-deluxe
+    dst: /usr/bin/stars-deluxe
+    file_info:
+      mode: 0755
+  - src: ./dist/distro-stage/stars-deluxe.desktop
+    dst: /usr/share/applications/stars-deluxe.desktop
+  - src: ./dist/distro-stage/stars-deluxe.png
+    dst: /usr/share/icons/hicolor/512x512/apps/stars-deluxe.png
+  - src: ./dist/distro-stage/PLAYING.md
+    dst: /usr/share/doc/stars-deluxe/PLAYING.md
+  - src: ./dist/distro-stage/licenses
+    dst: /usr/share/doc/stars-deluxe/licenses
+    type: tree
+overrides:
+  deb:
+    depends:
+      - libfuse2t64 | libfuse2
+  rpm:
+    depends:
+      - fuse-libs
