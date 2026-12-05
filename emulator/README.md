@@ -193,11 +193,11 @@ git -C externals/dynarmic apply ../../../../emulator/dynarmic.patch
 cd ..
 cmake -S azahar-src -B azahar-linux-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DENABLE_TESTS=OFF \
   -DENABLE_ROOM=OFF -DENABLE_QT_TRANSLATION=OFF -DENABLE_WEB_SERVICE=OFF -DENABLE_LIBRETRO=OFF \
-  -DUSE_SYSTEM_OPENSSL=ON -DSTARS_VERSION=0.1.0-beta.1
+  -DUSE_SYSTEM_OPENSSL=ON -DSTARS_VERSION=0.1.0-beta.2
 ninja -C azahar-linux-build citra_meta
 ```
 
-Then `tools/package-linux.sh 0.1.0-beta.1` makes
+Then `tools/package-linux.sh 0.1.0-beta.2` makes
 `dist/StarsDeluxe-<version>-linux-x86_64.tar.gz` (the binary as `stars-deluxe`, the plugin,
 Nunito, the title logo and theme beside it, a `run.sh`, and a desktop entry). With
 `linuxdeploy` + `appimagetool` on PATH it also makes an AppImage, which is the recommended

@@ -11,7 +11,7 @@
 # is the recommended form for Steam Deck / SteamOS (immutable system).
 set -eu
 R=$(cd "$(dirname "$0")/.." && pwd); cd "$R"
-V="${1:-0.1.0-beta.1}"
+V="${1:-0.1.0-beta.2}"
 PLUGIN="${2:-}"
 B=".local/azahar-linux-build"
 SRC=".local/azahar-src"
@@ -74,7 +74,27 @@ if command -v linuxdeploy >/dev/null 2>&1 && command -v appimagetool >/dev/null 
     cp "$OUT/stars-deluxe.desktop" "$APPDIR/usr/share/applications/"
     cp "$OUT/stars-deluxe.png" "$APPDIR/usr/share/icons/hicolor/512x512/apps/stars-deluxe.png"
     cp "$OUT/title-logo.png" "$OUT/title-theme.m4a" "$OUT/Nunito.ttf" "$OUT/usum-onescreen.3gx" "$APPDIR/usr/bin/"
-    linuxdeploy --appdir "$APPDIR" --plugin qt >/dev/null
+    # Bundle only the Qt plugins the app uses, instead of linuxdeploy-plugin-qt's whole
+    # plugin directory: desktop distros add plugins with missing optional dependencies
+    # (e.g. KDE's kimg_jxr needs libjpegxr, which aborts the qt plugin on CachyOS).
+    QT_PLUGINS=$( (command -v qmake6 >/dev/null 2>&1 && qmake6 -query QT_INSTALL_PLUGINS) || echo /usr/lib/qt6/plugins)
+    for p in platforms/libqxcb.so platforms/libqwayland.so platforms/libqoffscreen.so platforms/libqminimal.so \
+             xcbglintegrations/libqxcb-egl-integration.so xcbglintegrations/libqxcb-glx-integration.so \
+             wayland-shell-integration/libxdg-shell.so wayland-decoration-client/libbradient.so \
+             wayland-graphics-integration-client/libqt-plugin-wayland-egl.so \
+             wayland-graphics-integration-client/libvulkan-server.so \
+             imageformats/libqgif.so imageformats/libqico.so imageformats/libqjpeg.so \
+             imageformats/libqsvg.so imageformats/libqwebp.so iconengines/libqsvgicon.so \
+             multimedia/libffmpegmediaplugin.so tls/libqopensslbackend.so tls/libqcertonlybackend.so \
+             platforminputcontexts/libibusplatforminputcontextplugin.so \
+             platforminputcontexts/libcomposeplatforminputcontextplugin.so; do
+        if [ -f "$QT_PLUGINS/$p" ]; then
+            mkdir -p "$APPDIR/usr/plugins/$(dirname "$p")"
+            cp "$QT_PLUGINS/$p" "$APPDIR/usr/plugins/$p"
+        fi
+    done
+    printf '[Paths]\nPrefix = ..\nPlugins = plugins\nImports = qml\nQml2Imports = qml\n' > "$APPDIR/usr/bin/qt.conf"
+    linuxdeploy --appdir "$APPDIR" >/dev/null
     appimagetool "$APPDIR" "dist/StarsDeluxe-$V-linux-x86_64.AppImage" >/dev/null
     echo "package-linux: dist/StarsDeluxe-$V-linux-x86_64.AppImage"
 else

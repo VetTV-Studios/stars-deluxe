@@ -6,6 +6,14 @@ All notable changes to Stars Deluxe, one section per release
 
 ## [Unreleased]
 
+### Added (VetTV-Studios fork)
+- Linux / Steam Deck desktop build: same Qt frontend on Linux x86_64 with its own XDG data
+  folders, `tools/package-linux.sh` (tarball and optional AppImage), and a Linux CI workflow.
+  Released by the fork as v0.1.0-beta.2 (Linux build of the current source; not an upstream
+  release — upstream version numbers above are unchanged). Linux builds must use
+  `-DUSE_SYSTEM_OPENSSL=ON`: with the bundled static OpenSSL the overlay segfaulted on
+  Qt 6.12 during the bundled-plugin install check.
+
 ## [0.1.0-beta.4]
 
 A tester build: quick reset for shiny hunting, Rotom beside the text box, texture packs that work,

@@ -9,7 +9,7 @@ on:
       version:
         description: Version shown on the title and in the log
         required: true
-        default: 0.1.0-beta.1
+        default: 0.1.0-beta.2
   push:
     tags: ["v*"]
 
